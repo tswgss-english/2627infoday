@@ -1729,17 +1729,17 @@
      * 方便即時測試手指左右滑動、左右箭嘴及底部圓點切換效果。
      * =========================================================================
      */
-    const MEDIA_CONFIG = {
+const MEDIA_CONFIG = {
       // 主頁兩段核心影片 (支援 YouTube 連結 / Google Drive 連結 / .mp4 檔案路徑)
       video_strategies: '',
       video_interviews: '',
 
       // 學與教 (Learning & Teaching — #learning) 多圖輪播相框
-      lt_p1: [],    // 01 小組課堂教學實況
-      lt_p2: [],    // 02 語言學習室自主學習課
+      lt_p1: ['images/lt1_1.jpg', 'images/lt1_2.jpg', 'images/lt1_3.jpg'],    // 01 小組課堂教學實況
+      lt_p2: ['images/lt2_1.jpg', 'images/lt2_2.jpg', 'images/lt2_3.jpg', 'images/lt2_4.jpg'],    // 02 語言學習室自主學習課
       lt_p3a: [],   // 03a 教師指導及中六同學學習分享
       lt_p3b: [],   // 03b 網上及 AI 平台評語介面截圖
-      lt_p4: [],    // 04 學界講座分享花絮
+      lt_p4: ['images/lt4_1.jpg', 'images/lt4_2.jpg', 'images/lt4_3.jpg', 'images/lt4_4.jpg', 'images/lt4_5.jpg', 'images/lt4_6.jpg'],    // 04 學界講座分享花絮
 
       // 課外活動與外國交流 (Activities & Exchange Tours — #activities) 多圖輪播相框
       act_p1: [],   // 01 海外交流團及當地語言學校花絮
@@ -1748,12 +1748,11 @@
       act_p4: [],   // 04 LaC Day 17 SDGs 主題攤位花絮
 
       // 拔尖培訓與聯校比賽 (Competitions & Inter-School Collaboration — #competitions) 多圖輪播相框
-      comp_p1: [],  // 01 聯校口試訓練大合照及討論實況
-      comp_p2: [],  // 02 官校英語辯論及話劇比賽花絮
-      comp_p3: [],  // 03 校際朗誦節訓練及獲獎花絮
-      comp_p4: []   // 04 全港及全國性英語比賽花絮
+      comp_p1: ['images/comp1_1.jpg', 'images/comp1_2.jpg', 'images/comp1_3.jpg', 'images/comp1_4.jpg'],  // 01 聯校口試訓練大合照及討論實況
+      comp_p2: ['images/comp2_1.jpg', 'images/comp2_2.jpg', 'images/comp2_3.jpg', 'images/comp2_4.jpg'],  // 02 官校英語辯論及話劇比賽花絮
+      comp_p3: ['images/comp3_1.jpg'],  // 03 校際朗誦節訓練及獲獎花絮
+      comp_p4: ['images/comp4_1.jpg', 'images/comp4_2.jpg', 'images/comp4_3.jpg']   // 04 全港及全國性英語比賽花絮
     };
-
     /**
      * =========================================================================
      * COMPLETE TRILINGUAL CONTENT DICTIONARY (tc / sc / en)
@@ -2162,9 +2161,9 @@
           enSub: 'Professional Sharing & Pedagogical Research',
           bullets: [
             {
-              tc: '全港學界分享：作為 AI 輔助英語教學的先導者，本校英文科教師及科主任於最近 3 年獲教育局、香港教育城及香港中文大學邀請，向全港大學及中小學校長與教師分享運用 AI 促進英語學習的經驗。',
-              sc: '全港学界分享：作为 AI 辅助英语教学的先导者，本校英文科教师及科主任于最近 3 年获教育局、香港教育城及香港中文大学邀请，向全港大学及中小学校长与教师分享运用 AI 促进英语学习的经验。',
-              en: 'Territory-Wide Professional Sharing: As a pioneer in AI-assisted English teaching, our English teachers and Panel Head have been invited over the past 3 years by the EDB, HKEdCity, and CUHK to share practical experiences in AI-enhanced English learning with university, secondary, and primary principals and teachers across Hong Kong.'
+              tc: '全港學界分享：作為 AI 輔助英語教學的先導者，本校英文科科主任、教師及學生於最近 3 年獲教育局、香港教育城及香港中文大學邀請，向全港大學及中小學校長與教師分享運用 AI 促進英語學習的經驗。',
+              sc: '全港学界分享：作为 AI 辅助英语教学的先导者，本校英文科科主任、教师及学生于最近 3 年获教育局、香港教育城及香港中文大学邀请，向全港大学及中小学校长与教师分享运用 AI 促进英语学习的经验。',
+              en: 'Territory-Wide Professional Sharing: As a pioneer in AI-assisted English teaching, our English Panel Head, teachers and students have been invited over the past 3 years by the EDB, HKEdCity, and CUHK to share practical experiences in AI-enhanced English learning with university, secondary, and primary principals and teachers across Hong Kong.'
             },
             {
               tc: '跨機構教研合作：本校持續與教育局、大專院校及教育機構合作，進行多項學與教研究，不斷優化課堂學教評。',
