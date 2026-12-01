@@ -1518,6 +1518,92 @@
       white-space: nowrap;
       border: 0;
     }
+/* 1. 將影片區改為單欄全寬大畫面，並解除外層高度限制 */
+    [class*="video"],
+    div:has(> *:has(> iframe)),
+    div:has(> *:has(> *:has(> iframe))) {
+      grid-template-columns: minmax(0, 1fr) !important;
+      max-height: none !important;
+    }
+
+    /* 2. 設定影片框比例：標準橫向片維持 16 / 9；若簡報片為 4:3 比例請改為 4 / 3 */
+    *:has(> iframe),
+    *:has(> video) {
+      position: relative !important;
+      width: 100% !important;
+      max-width: 900px !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      padding-top: 0 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      aspect-ratio: 16 / 9 !important;
+    }
+
+    /* 3. 強制解除 iframe 預設最小高度，確保手機及電腦均完整縮放 */
+    iframe,
+    video {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      object-fit: contain !important;
+      border: 0 !important;
+    }
+
+  <script>
+    // 填入想隱藏的相框或影片代號（與 MEDIA_CONFIG 代號相同）
+    const HIDE_SLOTS = ['lt_p3a', 'lt_p3b'];
+
+    function hideEmptyMediaCards() {
+      try {
+        if (typeof I18N === 'undefined') return;
+        const targets = [];
+        (function scan(obj) {
+          if (!obj || typeof obj !== 'object') return;
+          if (obj.slot && HIDE_SLOTS.includes(obj.slot)) targets.push(obj);
+          Object.values(obj).forEach(scan);
+        })(I18N);
+
+        targets.forEach(item => {
+          const titles = item.title ? Object.values(item.title) : [];
+          const descs = item.desc ? Object.values(item.desc) : [];
+          document.querySelectorAll('span, div, p, small').forEach(el => {
+            if (el.children.length > 0) return;
+            const txt = el.textContent.trim();
+            if (txt !== item.code && !descs.includes(txt)) return;
+
+            let card = el.parentElement;
+            while (card && card !== document.body && !card.querySelector('svg, img, iframe, video')) {
+              card = card.parentElement;
+            }
+            if (!card || card === document.body) return;
+            if (titles.length && !titles.some(t => card.textContent.includes(t))) return;
+
+            card.style.display = 'none';
+            const parent = card.parentElement;
+            if (parent && !parent.matches('main, section, article, body')) {
+              const hasVisible = Array.from(parent.children).some(c => c.style.display !== 'none');
+              if (!hasVisible) parent.style.display = 'none';
+            }
+          });
+        });
+      } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      hideEmptyMediaCards();
+      requestAnimationFrame(hideEmptyMediaCards);
+      new MutationObserver(hideEmptyMediaCards).observe(document.body, {
+        childList: true,
+        subtree: true
+      });
+    });
+
   </style>
 </head>
 <body class="layout-mobile">
@@ -1739,7 +1825,7 @@ const MEDIA_CONFIG = {
       lt_p2: ['images/lt2_1.jpeg', 'images/lt2_2.jpeg', 'images/lt2_3.jpeg', 'images/lt2_4.jpeg'],    // 02 語言學習室自主學習課
       lt_p3a: [],   // 03a 教師指導及中六同學學習分享
       lt_p3b: [],   // 03b 網上及 AI 平台評語介面截圖
-      lt_p4: ['images/lt4_1.JPG', 'images/lt4_2.JPG', 'images/lt4_3.JPG', 'images/lt4_4.JPG', 'images/lt4_5.JPG', 'images/lt4_6.JPG'],    // 04 學界講座分享花絮
+      lt_p4: ['images/lt4_1.jpg', 'images/lt4_2.jpg', 'images/lt4_3.jpg', 'images/lt4_4.jpg', 'images/lt4_5.jpg', 'images/lt4_6.jpg'],    // 04 學界講座分享花絮
 
       // 課外活動與外國交流 (Activities & Exchange Tours — #activities) 多圖輪播相框
       act_p1: ['images/act1_1.jpg','images/act1_2.jpg','images/act1_3.jpg'],   // 01 海外交流團及當地語言學校花絮
@@ -1751,7 +1837,7 @@ const MEDIA_CONFIG = {
       comp_p1: ['images/comp1_1.jpeg', 'images/comp1_2.jpeg', 'images/comp1_3.jpg', 'images/comp1_4.jpg'],  // 01 聯校口試訓練大合照及討論實況
       comp_p2: ['images/comp2_1.jpg', 'images/comp2_2.jpg', 'images/comp2_3.jpg', 'images/comp2_4.jpg'],  // 02 官校英語辯論及話劇比賽花絮
       comp_p3: ['images/comp3_1.jpeg','images/comp3_2.jpg'],  // 03 校際朗誦節訓練及獲獎花絮
-      comp_p4: ['images/comp4_1.jpeg', 'images/comp4_2.jpeg', 'images/comp4_3.JPG']   // 04 全港及全國性英語比賽花絮
+      comp_p4: ['images/comp4_1.jpeg', 'images/comp4_2.jpeg', 'images/comp4_3.jpg']   // 04 全港及全國性英語比賽花絮
     };
     /**
      * =========================================================================
@@ -3566,5 +3652,179 @@ const MEDIA_CONFIG = {
       renderAll();
     };
   </script>
+<script>
+(function() {
+  // 1. 要隱藏的空白框編號（如需連主頁第二個空影片框一併隱藏，可改為 ['PHOTO 03A', 'PHOTO 03B', 'VIDEO 02 · STUDENT INTERVIEWS']）
+  var HIDE_CODES = ['PHOTO 03A', 'PHOTO 03B'];
+
+  // 2. 影片基準尺寸（16:9，大於 Google Drive 內部最小限制；手機版會自動按闊度等比縮小）
+  var BASE_W = 720;
+  var BASE_H = 405; // 若影片本身屬 4:3 簡報比例，可將 405 改為 540
+
+  function layoutSingleVideo(media) {
+    var stage = media;
+    while (stage.parentElement && stage.parentElement !== document.body) {
+      var pt = (stage.parentElement.textContent || '').toUpperCase();
+      if (pt.indexOf('VIDEO 01') !== -1 || pt.indexOf('VIDEO 02') !== -1 || pt.indexOf('OUR STRATEGIES') !== -1) {
+        break;
+      }
+      stage = stage.parentElement;
+    }
+    var cardBox = stage.parentElement;
+    if (!cardBox || cardBox === document.body || (cardBox.textContent || '').indexOf('CURRICULUM & ENRICHMENT') !== -1) return;
+
+    var grid = cardBox.parentElement;
+    if (grid && grid !== document.body && !grid.matches('section, main')) {
+      grid.style.setProperty('display', 'grid', 'important');
+      grid.style.setProperty('grid-template-columns', 'minmax(0, 1fr)', 'important');
+      grid.style.setProperty('max-width', '860px', 'important');
+      grid.style.setProperty('width', '100%', 'important');
+      grid.style.setProperty('margin-left', 'auto', 'important');
+      grid.style.setProperty('margin-right', 'auto', 'important');
+    }
+
+    cardBox.style.setProperty('width', '100%', 'important');
+    cardBox.style.setProperty('max-width', '100%', 'important');
+    cardBox.style.setProperty('height', 'auto', 'important');
+    cardBox.style.setProperty('min-height', '0', 'important');
+    cardBox.style.setProperty('max-height', 'none', 'important');
+
+    stage.style.setProperty('position', 'relative', 'important');
+    stage.style.setProperty('display', 'block', 'important');
+    stage.style.setProperty('width', '100%', 'important');
+    stage.style.setProperty('max-width', '100%', 'important');
+    stage.style.setProperty('min-height', '0', 'important');
+    stage.style.setProperty('max-height', 'none', 'important');
+    stage.style.setProperty('aspect-ratio', 'auto', 'important');
+    stage.style.setProperty('padding', '0', 'important');
+    stage.style.setProperty('padding-bottom', '0', 'important');
+    stage.style.setProperty('overflow', 'hidden', 'important');
+
+    var w = stage.clientWidth;
+    if (!w || w <= 0) return;
+
+    var mid = media.parentElement;
+    while (mid && mid !== stage) {
+      mid.style.setProperty('position', 'absolute', 'important');
+      mid.style.setProperty('top', '0', 'important');
+      mid.style.setProperty('left', '0', 'important');
+      mid.style.setProperty('right', '0', 'important');
+      mid.style.setProperty('bottom', '0', 'important');
+      mid.style.setProperty('width', '100%', 'important');
+      mid.style.setProperty('height', '100%', 'important');
+      mid.style.setProperty('min-height', '0', 'important');
+      mid.style.setProperty('max-height', 'none', 'important');
+      mid.style.setProperty('aspect-ratio', 'auto', 'important');
+      mid.style.setProperty('padding', '0', 'important');
+      mid.style.setProperty('margin', '0', 'important');
+      mid.style.setProperty('overflow', 'hidden', 'important');
+      mid = mid.parentElement;
+    }
+
+    media.removeAttribute('width');
+    media.removeAttribute('height');
+    media.style.setProperty('position', 'absolute', 'important');
+    media.style.setProperty('top', '0', 'important');
+    media.style.setProperty('left', '0', 'important');
+    media.style.setProperty('right', 'auto', 'important');
+    media.style.setProperty('bottom', 'auto', 'important');
+    media.style.setProperty('min-width', '0', 'important');
+    media.style.setProperty('min-height', '0', 'important');
+    media.style.setProperty('max-width', 'none', 'important');
+    media.style.setProperty('max-height', 'none', 'important');
+    media.style.setProperty('border', '0', 'important');
+
+    // 手機窄螢幕：以完整桌面尺寸載入 Google Drive 再等比縮小，確保全畫面及校徽完整顯示
+    if (media.tagName === 'IFRAME' && w < BASE_W) {
+      var scale = w / BASE_W;
+      var targetH = Math.round(BASE_H * scale);
+      stage.style.setProperty('height', targetH + 'px', 'important');
+      media.style.setProperty('width', BASE_W + 'px', 'important');
+      media.style.setProperty('height', BASE_H + 'px', 'important');
+      media.style.setProperty('transform-origin', '0 0', 'important');
+      media.style.setProperty('transform', 'scale(' + scale + ')', 'important');
+    } else {
+      var fullH = Math.round(w * BASE_H / BASE_W);
+      stage.style.setProperty('height', fullH + 'px', 'important');
+      media.style.setProperty('width', '100%', 'important');
+      media.style.setProperty('height', '100%', 'important');
+      media.style.setProperty('transform', 'none', 'important');
+    }
+
+    if (window.ResizeObserver && !stage.__roAttached) {
+      stage.__roAttached = true;
+      var ro = new ResizeObserver(function() {
+        var curW = stage.clientWidth;
+        if (curW > 0 && Math.abs(curW - (stage.__lastW || 0)) >= 1) {
+          stage.__lastW = curW;
+          layoutSingleVideo(media);
+        }
+      });
+      ro.observe(stage);
+    }
+    stage.__lastW = w;
+  }
+
+  function applyFixes() {
+    // --- A. 精準隱藏 PHOTO 03A 及 PHOTO 03B（改以 English Builder 作防誤刪檢查） ---
+    var allNodes = document.querySelectorAll('body *');
+    for (var i = 0; i < allNodes.length; i++) {
+      var el = allNodes[i];
+      if (el.children.length > 0) continue;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
+      var matched = false;
+      for (var k = 0; k < HIDE_CODES.length; k++) {
+        if (txt.indexOf(HIDE_CODES[k]) !== -1) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) continue;
+
+      var card = el.parentElement;
+      while (card && card !== document.body && !card.matches('section, main')) {
+        if (card.querySelector && card.querySelector('button, svg, img, iframe, video')) break;
+        card = card.parentElement;
+      }
+      if (!card || card === document.body || card.matches('section, main')) continue;
+      if ((card.textContent || '').indexOf('English Builder') !== -1) continue;
+      if ((card.textContent || '').indexOf('VIDEO SHOWCASE') !== -1) continue;
+
+      card.style.setProperty('display', 'none', 'important');
+
+      var parent = card.parentElement;
+      if (parent && parent !== document.body && !parent.matches('section, main') &&
+          (parent.textContent || '').indexOf('English Builder') === -1 &&
+          (parent.textContent || '').indexOf('VIDEO SHOWCASE') === -1) {
+        var anyVisible = false;
+        for (var p = 0; p < parent.children.length; p++) {
+          if (window.getComputedStyle(parent.children[p]).display !== 'none') {
+            anyVisible = true;
+            break;
+          }
+        }
+        if (!anyVisible) parent.style.setProperty('display', 'none', 'important');
+      }
+    }
+
+    // --- B. 套用影片框電腦及手機等比縮放 ---
+    var medias = document.querySelectorAll('iframe, video');
+    for (var m = 0; m < medias.length; m++) {
+      layoutSingleVideo(medias[m]);
+    }
+  }
+
+  applyFixes();
+  window.addEventListener('load', applyFixes);
+  window.addEventListener('resize', applyFixes);
+  window.addEventListener('hashchange', function() { setTimeout(applyFixes, 60); });
+  document.addEventListener('click', function() {
+    setTimeout(applyFixes, 60);
+    setTimeout(applyFixes, 320);
+  });
+  new MutationObserver(applyFixes).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
+
